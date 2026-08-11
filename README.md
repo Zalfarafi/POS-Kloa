@@ -1,58 +1,34 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Penjelasan 3 Skenario Test Otomatis (C3)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Pada project ini, saya menyertakan 3 skenario *automated feature test* (dapat dilihat pada file `tests/Feature/PosTest.php`). Saya memilih ketiga skenario ini karena merepresentasikan bagian paling krusial dan rawan *bug* secara logika bisnis pada aplikasi kasir bengkel:
 
-## About Laravel
+1. Test Rendering Halaman Kasir (`test_pos_page_renders_successfully`)
+   Alasan : Halaman utama POS adalah titik awal interaksi kasir yang harus merangkap dan meload data dari 3 tabel master berbeda secara simultan (Mechanics, Services, dan SpareParts). Test ini memastikan halaman dapat dirender dengan sukses (HTTP status 200) tanpa mengalami crash relasi database.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+2. Test Status Pembayaran Parsial / DP (`test_checkout_partial_payment_status`)
+   Alasan : Logika pencatatan uang muka (DP) sangat rawan salah hitung atau salah status jika dilakukan manual. Skenario ini menguji sistem secara otomatis: jika total uang yang dibayarkan kurang dari tagihan akhir (`totalBayar < grandTotal`), maka sistem wajib mengunci status transaksi menjadi `partial`, bukan `paid` atau `unpaid`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+3. Test Kalkulasi Diskon & Status Lunas (`test_checkout_paid_payment_status_with_discount`)
+   Alasan : Diskon di level transaksi sering menjadi celah kesalahan validasi pembayaran. Skenario ini memastikan bahwa validasi status `paid` dihitung berdasarkan `grand_total` setelah dipotong diskon, bukan dari nilai `subtotal` awal, sehingga integritas data keuangan tetap terjaga.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+# Kloa POS - Technical Test
 
-## Learning Laravel
+Aplikasi kasir untuk Bengkel Jaya Motor, dibuat dengan Laravel dan SQLite sesuai dengan spesifikasi teknis Kloa POS.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Cara Menjalankan Project dari Nol
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Buka terminal dan arahkan ke dalam folder project ini.
+2. Pastikan memiliki PHP dan Composer terinstal, jalankan perintah:
+   `composer install`
+3. Salin file environment:
+   `cp .env.example .env`
+4. Buka file `.env`, pastikan koneksi database diubah menjadi SQLite:
+   `DB_CONNECTION=sqlite`
+5. Generate application key:
+   `php artisan key:generate`
+6. Buat struktur tabel dan masukkan data awal (Seed) secara otomatis:
+   `php artisan migrate --seed`
+7. Jalankan server lokal:
+   `php artisan serve`
+8. Buka di browser: `http://127.0.0.1:8000`
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
